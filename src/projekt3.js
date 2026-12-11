@@ -288,9 +288,9 @@ function animationLoop() {
                 const udarDesniRub = Math.abs(ballx - (brick.x + BRICK_WIDTH)) <= BALL_RADIUS;
                 if (udarLijeviRub || udarDesniRub) {
                      // udar u rub cigle - promjena brzine
-                    if (Math.abs(dx) < 6.5 || Math.abs(dy) < 6.5) {
-                        dx *= 1.1;
-                        dy *= 1.1;
+                    if (Math.abs(dx) < 6.2 || Math.abs(dy) < 6.2) {
+                        dx *= 1.07;
+                        dy *= 1.07;
                     }
                 }
                 dy = -dy;
