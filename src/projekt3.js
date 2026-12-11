@@ -16,6 +16,9 @@ var palicax;        // x koordinata palice
 var ballx, bally, dx, dy;       // loptica
 var score;
 var bestScore = Number(localStorage.getItem("breakoutBestScore")) || 0;         // ako bestScore nije jos definiran postavi na 0
+var gameOver;
+var leftPressed = false, rightPressed = false;                  // zastavice kojima pratimo jesu li strelice pritisnute
+
 
 const BRICK_COLORS = [
     "rgb(153, 51, 0)",    // 1. red: smedja
@@ -44,20 +47,12 @@ function drawStartScreen() {
 
 drawStartScreen();
 
-// prvi event listener za tipke, ako je pritisnut space igra zapocinje
-document.addEventListener("keydown", function (event) {
-    if (event.code === "Space") {
-        if (!gameStarted) {
-            gameStarted = true;
-            event.preventDefault();
-            ctx.clearRect(0, 0, c.width, c.height);
-            startGame();
-        }
-    }
-});
-
 // funkcija za pokretanje igre, crta cigle, palicu
 function startGame() {
+    gameStarted = true;
+    gameOver = false;
+    leftPressed = false;
+    rightPressed = false;
     score = 0;
     drawScore();
 
@@ -183,8 +178,29 @@ function drawBall() {
     ctx.restore();
 }
 
-// zastavice kojima pratimo jesu li strelice pritisnute
-var leftPressed = false, rightPressed = false;
+// funkcija za crtanje upute za ponovno pokretanje na kraju igre
+function drawRestartPrompt() {
+    ctx.fillStyle = "white";
+    ctx.font = "bold 18px Helvetica";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Press SPACE to restart", c.width / 2, c.height / 2 + 42);
+}
+
+// prvi event listener za tipke, ako je pritisnut space igra zapocinje
+// isto tako na kraju igre ceka space za ponovno pokretanje
+document.addEventListener("keydown", function (event) {
+    if (!gameStarted && event.code === "Space") {
+        gameStarted = true;
+        event.preventDefault();
+        ctx.clearRect(0, 0, c.width, c.height);
+        startGame();
+    } else if (gameOver && (event.code === "Space")) {
+        event.preventDefault();
+        ctx.clearRect(0, 0, c.width, c.height);
+        startGame();
+    }
+});
 
 // reakcija na pritisak tipke
 document.addEventListener("keydown", function (event) {
@@ -240,6 +256,7 @@ function animationLoop() {
         bally = PALICA_Y_POS - BALL_RADIUS;
     }
     if (bally - BALL_RADIUS > c.height) { // ako ode ispod palice gotova igra
+        gameOver = true;
         ctx.clearRect(0, 0, c.width, c.height);
         drawBricks(bricks);
         drawPalicu();
@@ -251,6 +268,7 @@ function animationLoop() {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("GAME OVER", c.width / 2, c.height / 2);
+        drawRestartPrompt();
         return;
     }
 
@@ -270,7 +288,8 @@ function animationLoop() {
                 }
 
                 if (score >= BRICK_ROWS * BRICK_COLS) {
-                     ctx.clearRect(0, 0, c.width, c.height);
+                    gameOver = true;
+                    ctx.clearRect(0, 0, c.width, c.height);
                     drawBricks(bricks);
                     drawPalicu();
                     drawBall();
@@ -281,6 +300,7 @@ function animationLoop() {
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
                     ctx.fillText("YOU WON!!! WELL DONE! :D", c.width / 2, c.height / 2);
+                    drawRestartPrompt();
                     return;
                 }
 
