@@ -1,22 +1,22 @@
 var c = document.getElementById("myCanvas");
 var ctx = c.getContext("2d");
 var gameStarted = false;
-const BRICK_ROWS = 5, BRICK_COLS = 10;
-const BRICK_PADDING_X = 30, BRICK_PADDING_Y = 15;
+const BRICK_ROWS = 5, BRICK_COLS = 10;                  // broj redova i stupaca cigli
+const BRICK_PADDING_X = 30, BRICK_PADDING_Y = 15;       // dimenzije cigle, razmaci medu ciglama i od rubova ekrana
 const BRICK_SIDE_OFFSET = 45, BRICK_WIDTH = 84;
-const BRICK_HEIGHT = 25, BRICK_TOP_OFFSET = 75;
-const PALICA_HEIGHT = 25, PALICA_WIDTH = 125;
+const BRICK_HEIGHT = 25, BRICK_TOP_OFFSET = 75;       
+const PALICA_HEIGHT = 25, PALICA_WIDTH = 125;           // dimenzije palice
 const PALICA_OFFSET_BOTTOM = 30, PALICA_SPEED = 9;
-const PALICA_X_POS = (c.width - PALICA_WIDTH) / 2;
-const PALICA_Y_POS = c.height - PALICA_OFFSET_BOTTOM - PALICA_HEIGHT;
-const BALL_RADIUS = 10, BALL_XSPEED = 5;
-const BALL_YSPEED = 5;
-var bricks, prviUdarCigla;         // cigle
-var palicax;        // x koordinata palice
+const PALICA_X_POS = (c.width - PALICA_WIDTH) / 2;      // pozicija palice na x-osi
+const PALICA_Y_POS = c.height - PALICA_OFFSET_BOTTOM - PALICA_HEIGHT;       // pozicija palice na y-osi
+const BALL_RADIUS = 10, BALL_XSPEED = 5;                // dimenzije i brzina loptice po x i y osima
+const BALL_YSPEED = 5;          
+var bricks, prviUdarCigla;      // cigle
+var palicax;                    // x koordinata palice
 var ballx, bally, dx, dy;       // loptica
-var score;
+var score;                      // varijabla za score
 var bestScore = Number(localStorage.getItem("breakoutBestScore")) || 0;         // ako bestScore nije jos definiran postavi na 0
-var gameOver;
+var gameOver;                                                   // zastavica za kraj igre
 var leftPressed = false, rightPressed = false;                  // zastavice kojima pratimo jesu li strelice pritisnute
 
 
@@ -49,11 +49,14 @@ drawStartScreen();
 
 // funkcija za pokretanje igre, crta cigle, palicu
 function startGame() {
+    // postavljamo zastavice na pocetku igre
     gameStarted = true;
     gameOver = false;
     leftPressed = false;
     rightPressed = false;
     score = 0;
+
+    // redom crtamo sve elemente - score, cigle, palicu, lopticu
     drawScore();
 
     bricks = initBricks();
@@ -72,13 +75,14 @@ function startGame() {
     animationLoop();
 }
 
+// funkcija za crtanje score i best score - polozaji prema slici u uputama vjezbe
 function drawScore() {
     ctx.fillStyle='white';
     ctx.font='18px Helvetica';
     ctx.textAlign='left';
     ctx.textBaseline = "top"
     ctx.fillText(
-        `Score: ${score}`, 20, 20);
+        `Score: ${score}`, 20, 20);     
 
     ctx.fillStyle='white';
     ctx.font='18px Helvetica';
@@ -287,6 +291,7 @@ function animationLoop() {
                     localStorage.setItem("breakoutBestScore", bestScore);
                 }
 
+                // uvjet za pobjedu (pogodene sve cigle)
                 if (score >= BRICK_ROWS * BRICK_COLS) {
                     gameOver = true;
                     ctx.clearRect(0, 0, c.width, c.height);
@@ -299,7 +304,7 @@ function animationLoop() {
                     ctx.font = "bold 40px Helvetica";
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
-                    ctx.fillText("YOU WON!!! WELL DONE! :D", c.width / 2, c.height / 2);
+                    ctx.fillText("YOU WON!!! WELL DONE! :D", c.width / 2, c.height / 2);            // tekst za pobjedu
                     drawRestartPrompt();
                     return;
                 }
@@ -308,9 +313,9 @@ function animationLoop() {
                 const udarDesniRub = Math.abs(ballx - (brick.x + BRICK_WIDTH)) <= BALL_RADIUS;
                 if (udarLijeviRub || udarDesniRub) {
                      // udar u rub cigle - promjena brzine
-                    if (Math.abs(dx) < 6.2 || Math.abs(dy) < 6.2) {
-                        dx *= 1.07;
-                        dy *= 1.07;
+                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {             // ogranicenje brzine loptice
+                        dx *= 1.1;
+                        dy *= 1.1;
                     }
                 }
                 dy = -dy;
